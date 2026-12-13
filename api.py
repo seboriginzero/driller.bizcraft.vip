@@ -9,6 +9,7 @@ import threading
 import time
 import urllib.request
 from email.message import EmailMessage
+from email.utils import formataddr, formatdate, make_msgid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HOST = os.getenv("HOST", "127.0.0.1")
@@ -102,10 +103,13 @@ def valid_email(v: str) -> bool:
 
 
 def send_mail(subject: str, body: str, reply_to: str) -> None:
+    domain = FROM_EMAIL.split("@", 1)[1] if "@" in FROM_EMAIL else "bizcraft.vip"
     msg = EmailMessage()
-    msg["From"] = f"DRILLER Hub <{FROM_EMAIL}>"
+    msg["From"] = formataddr(("DRILLER Hub", FROM_EMAIL))
     msg["To"] = clean(TO_EMAIL, 254)
     msg["Subject"] = clean(subject, 120)
+    msg["Date"] = formatdate(localtime=True)
+    msg["Message-ID"] = make_msgid(domain=domain)
     if valid_email(reply_to):
         msg["Reply-To"] = clean(reply_to, 254)
     msg.set_content(body)
